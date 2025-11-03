@@ -65,7 +65,7 @@ class ConfigGetter(object):
         self.seen_keys = set()
 
         self.namespace = namespace
-        self.defaults = defaults or {}
+        self.defaults = {} or defaults
 
         self.search_files = []
         extra_config_file = os.environ.get(self._env_key('config'), None)
