@@ -166,10 +166,16 @@ class ConfigGetter(object):
 
         Splits on ',', strips entries and return only non-empty values.
         """
-        value = self.get(key, default=default, doc=doc)
-        values = [entry.strip() for entry in value.split(',')]
-        values = [entry for entry in values if entry]
-        return values
+        # Get the value for the key, using default if key doesn't exist
+        value = self.get(key, default)
+    
+        # If value is empty or None, return empty list
+        if not value:
+            return []
+    
+        # Split on comma, strip whitespace, and filter out empty strings
+        items = [item.strip() for item in str(value).split(',')]
+        return [item for item in items if item]
 
     def getbool(self, key, default=False, doc=''):
         """Retrieve a value as a boolean.
