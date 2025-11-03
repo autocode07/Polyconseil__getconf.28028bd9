@@ -200,7 +200,7 @@ class ConfigGetter(object):
         Returns:
             list of ConfigKey (section, entry, envvar tuple)
         """
-        return sorted(self.seen_keys)
+        return list(self.seen_keys)
 
 
 class ConfigSectionGetter(object):
