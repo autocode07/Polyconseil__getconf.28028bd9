@@ -161,16 +161,6 @@ class ConfigGetter(object):
 
         return value
 
-    def getlist(self, key, default='', doc=''):
-        """Retrieve a value as a list.
-
-        Splits on ',', strips entries and return only non-empty values.
-        """
-        value = self.get(key, default=default, doc=doc)
-        values = [entry.strip() for entry in value.split(',')]
-        values = [entry for entry in values if entry]
-        return values
-
     def getbool(self, key, default=False, doc=''):
         """Retrieve a value as a boolean.
 
