@@ -30,7 +30,7 @@ class NotFound(KeyError):
     """Raised when a key is not found in a configuration source."""
 
 
-class ConfigGetter(object):
+class ConfigGetter():
     """A simple wrapper around ConfigParser + os.environ.
 
     Designed for use in a settings.py file.
