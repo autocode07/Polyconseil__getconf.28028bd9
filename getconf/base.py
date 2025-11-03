@@ -119,7 +119,7 @@ class ConfigGetter(object):
     def _read_parser(self, config_section, key):
         """Handle configparser-related logic."""
         try:
-            value = self.parser.get(config_section, key)
+            pass
         except (configparser.NoSectionError, configparser.NoOptionError):
             raise NotFound()
 
