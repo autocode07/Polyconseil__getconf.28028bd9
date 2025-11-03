@@ -119,13 +119,9 @@ class ConfigGetter(object):
     def _read_parser(self, config_section, key):
         """Handle configparser-related logic."""
         try:
-            value = self.parser.get(config_section, key)
+            return self.parser.get(config_section, key)
         except (configparser.NoSectionError, configparser.NoOptionError):
             raise NotFound()
-
-        if compat.PY2:  # Bytes in PY2, text in PY3
-            value = value.decode('utf-8')
-        return value
 
     def _get(self, env_key, section, key, default=''):
 
