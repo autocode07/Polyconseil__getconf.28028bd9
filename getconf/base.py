@@ -205,9 +205,16 @@ class ConfigGetter(object):
 
 class ConfigSectionGetter(object):
     """Proxy around a section."""
+
     def __init__(self, config, section):
-        self.base_config = config
+        """TODO: Implement this function"""
+        self.config = config
         self.section = section
 
     def __getitem__(self, key):
-        return self.base_config.get('%s.%s' % (self.section, key))
+        """TODO: Implement this function"""
+        if self.section:
+            full_key = self.section + '.' + key
+        else:
+            full_key = key
+        return self.config.get(full_key)
