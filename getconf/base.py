@@ -108,13 +108,9 @@ class ConfigGetter(object):
     def _read_env(self, key):
         """Handle environ-related logic."""
         try:
-            value = os.environ[key]
+            return os.environ[key]
         except KeyError:
             raise NotFound()
-
-        if compat.PY2:  # Bytes in PY2, text in PY3.
-            value = value.decode('utf-8')
-        return value
 
     def _read_parser(self, config_section, key):
         """Handle configparser-related logic."""
