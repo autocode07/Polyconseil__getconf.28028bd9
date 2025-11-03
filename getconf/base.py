@@ -60,6 +60,39 @@ class ConfigGetter(object):
         - The empty string
     """
 
+    def _get(self, env_key, section, key, default=''):
+
+        try:
+            return self._read_env(env_key)
+        except NotFound:
+            pass
+
+        try:
+            return self._read_parser(section, key)
+        except NotFound:
+            pass
+
+        try:
+            return self.defaults[section][key]
+        except KeyError:
+            pass
+
+        return default
+
+    def getbool(self, key, default=False, doc=''):
+        """Retrieve a value as a boolean.
+
+        Accepts the following values as 'True':
+            on, yes, true, 1
+        """
+        value = self.get(key, default=compat.text_type(default), doc=doc)
+        return compat.text_type(value).lower() in ('on', 'true', 'yes', '1')
+
+    def getint(self, key, default=False, doc=''):
+        """Retrieve a value as an integer."""
+        value = self.get(key, default=default, doc=doc)
+        return int(value)
+
     def __init__(self, namespace, config_files=(), defaults=None):
         self.parser = configparser.ConfigParser()
         self.seen_keys = set()
@@ -98,54 +131,6 @@ class ConfigGetter(object):
             self.found_files, self.search_files,
         )
 
-    def _env_key(self, key, section=''):
-        if section:
-            args = (self.namespace, section, key)
-        else:
-            args = (self.namespace, key)
-        return '_'.join(arg.upper() for arg in args)
-
-    def _read_env(self, key):
-        """Handle environ-related logic."""
-        try:
-            value = os.environ[key]
-        except KeyError:
-            raise NotFound()
-
-        if compat.PY2:  # Bytes in PY2, text in PY3.
-            value = value.decode('utf-8')
-        return value
-
-    def _read_parser(self, config_section, key):
-        """Handle configparser-related logic."""
-        try:
-            value = self.parser.get(config_section, key)
-        except (configparser.NoSectionError, configparser.NoOptionError):
-            raise NotFound()
-
-        if compat.PY2:  # Bytes in PY2, text in PY3
-            value = value.decode('utf-8')
-        return value
-
-    def _get(self, env_key, section, key, default=''):
-
-        try:
-            return self._read_env(env_key)
-        except NotFound:
-            pass
-
-        try:
-            return self._read_parser(section, key)
-        except NotFound:
-            pass
-
-        try:
-            return self.defaults[section][key]
-        except KeyError:
-            pass
-
-        return default
-
     def get(self, key, default='', doc=''):
         """Fetch a value from the various sources."""
         if '.' in key:
@@ -161,6 +146,44 @@ class ConfigGetter(object):
 
         return value
 
+    def get_section(self, section_name):
+        """Return a dict-like object for the chosen section."""
+        return ConfigSectionGetter(self, section_name)
+
+    def _env_key(self, key, section=''):
+        if section:
+            args = (self.namespace, section, key)
+        else:
+            args = (self.namespace, key)
+        return '_'.join(arg.upper() for arg in args)
+
+    def _read_parser(self, config_section, key):
+        """Handle configparser-related logic."""
+        try:
+            value = self.parser.get(config_section, key)
+        except (configparser.NoSectionError, configparser.NoOptionError):
+            raise NotFound()
+
+        if compat.PY2:  # Bytes in PY2, text in PY3
+            value = value.decode('utf-8')
+        return value
+
+    def _read_env(self, key):
+        """Handle environ-related logic."""
+        try:
+            value = os.environ[key]
+        except KeyError:
+            raise NotFound()
+
+        if compat.PY2:  # Bytes in PY2, text in PY3.
+            value = value.decode('utf-8')
+        return value
+
+    def getfloat(self, key, default=False, doc=''):
+        """Retrieve a value as a float."""
+        value = self.get(key, default=default, doc=doc)
+        return float(value)
+
     def getlist(self, key, default='', doc=''):
         """Retrieve a value as a list.
 
@@ -170,29 +193,6 @@ class ConfigGetter(object):
         values = [entry.strip() for entry in value.split(',')]
         values = [entry for entry in values if entry]
         return values
-
-    def getbool(self, key, default=False, doc=''):
-        """Retrieve a value as a boolean.
-
-        Accepts the following values as 'True':
-            on, yes, true, 1
-        """
-        value = self.get(key, default=compat.text_type(default), doc=doc)
-        return compat.text_type(value).lower() in ('on', 'true', 'yes', '1')
-
-    def getint(self, key, default=False, doc=''):
-        """Retrieve a value as an integer."""
-        value = self.get(key, default=default, doc=doc)
-        return int(value)
-
-    def getfloat(self, key, default=False, doc=''):
-        """Retrieve a value as a float."""
-        value = self.get(key, default=default, doc=doc)
-        return float(value)
-
-    def get_section(self, section_name):
-        """Return a dict-like object for the chosen section."""
-        return ConfigSectionGetter(self, section_name)
 
     def list_keys(self):
         """Return the list of used keys.
